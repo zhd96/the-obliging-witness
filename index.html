@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Obliging Witness: a Holmes mystery</title>
+<meta name="claude:search" content="An animated point-and-click adventure starring Sherlock Holmes in 1895 London. The player walks Holmes through a study, a hall and a drawing room with Watson behind him, solves clock, candle, burnt-letter and safe puzzles, questions suspects who pace about, and names the culprit. It opens with a short animated film and ends with the crime replayed. Illustrated in arsenic green, oxblood and candle yellow. Whodunit, murder mystery, deduction game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+Double+Pica&family=Spectral:wght@400;600;700&family=La+Belle+Aurore&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section id="cover">
+<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#173f35"/><stop offset=".65" stop-color="#7d9468"/><stop offset="1" stop-color="#b3ad72"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#fbe9a6" stop-opacity=".95"/><stop offset=".25" stop-color="#f4d06f" stop-opacity=".5"/><stop offset="1" stop-color="#f4d06f" stop-opacity="0"/></radialGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a241e" stop-opacity="0"/><stop offset="1" stop-color="#0a241e" stop-opacity=".96"/></linearGradient>
+</defs>
+<rect width="1200" height="800" fill="url(#sky)"/>
+<g fill="#567a62"><path d="M0 420V300h60v-50h20v50h70v-30h90v-60h16v60h60v150z"/><path d="M880 420V280h70v-46h18v46h90v-70l40-46 40 46v70h62v140z"/></g>
+<g id="fog1" fill="#a9b07c" opacity=".55"><ellipse cx="260" cy="420" rx="420" ry="46"/><ellipse cx="960" cy="396" rx="380" ry="38"/></g>
+<g><path d="M430 640V190l24-30h452l24 30v450z" fill="#1c4438"/><path d="M700 640V160h206l24 30v450z" fill="#163a30"/>
+<rect x="418" y="184" width="524" height="14" fill="#2c5a4b"/>
+<g fill="#143129"><rect x="480" y="90" width="46" height="72"/><rect x="820" y="80" width="46" height="82"/></g>
+<g fill="#0d2821"><rect x="480" y="230" width="60" height="96"/><rect x="580" y="230" width="60" height="96"/><rect x="740" y="230" width="60" height="96"/><rect x="840" y="230" width="60" height="96"/><rect x="480" y="376" width="60" height="110"/><rect x="580" y="376" width="60" height="110"/></g>
+<g><rect x="738" y="372" width="164" height="124" fill="#f4d06f"/><path id="pace" d="M800 496v-56q2-14 13-16-8-6-6-17 2-11 13-11t13 11q2 11-6 17 11 2 13 16v56z" fill="#4a2a1c"/><path d="M738 372h40q-4 70-40 100zM902 372h-40q4 70 40 100z" fill="#8a2433"/><path d="M820 372v124M738 430h164" stroke="#163a30" stroke-width="6"/><path id="off" d="M735 369h170v130H735z" fill="#0d2821" opacity="0"/></g>
+<path d="M590 640V540q0-34 34-34t34 34v100z" fill="#8a2433"/><path d="M624 506q34 0 34 34v100h-34z" fill="#6c1a28"/><circle cx="648" cy="582" r="4" fill="#f4d06f"/>
+<path d="M570 640h108v12H570zM556 652h136v14H556z" fill="#2c5a4b"/></g>
+<path d="M0 666h1200v134H0z" fill="#22483a"/><path d="M0 666h1200v10H0z" fill="#3b6a53"/>
+<ellipse cx="820" cy="700" rx="180" ry="16" fill="#c4b468" opacity=".35"/>
+<circle cx="1050" cy="290" r="210" fill="url(#glow)"/>
+<g fill="#0a241e"><path d="M1044 330h12v350h-12zM1032 680h36v14h-36zM1026 334h48v8h-48zM1020 400h60v6h-60z"/><path d="M1030 334l-8-62h56l-8 62zM1018 272h64l-16-24h-32z"/></g>
+<path d="M1034 328l-6-50h44l-6 50z" fill="#fbe9a6"/>
+<g transform="translate(640 200) scale(.7)"><g id="cab"></g></g>
+<rect y="300" width="1200" height="500" fill="url(#shade)"/>
+</svg>
+<svg id="wet" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+<div class="txt">
+<h1>The Obliging Witness</h1>
+<p>London, November 1895, in thick fog. Edmund Harlow, collector of antique clocks, is dead in his study. The clock on his mantel was knocked over and stopped at twenty past nine, and only one person has no alibi for that moment.</p>
+<p>You are Sherlock Holmes. You do not trust the clock.</p>
+<div class="row"><button class="go" id="start">Open the case</button><button id="resume" hidden>Continue your case</button></div>
+</div>
+</section>
+
+<section id="intro" aria-label="Opening film" hidden><div id="cin"></div></section>
+<div id="blk"></div>
+<div id="cine" hidden><p id="cc" role="status"></p><button id="skip">Skip</button></div>
+<main id="app" hidden>
+<header id="top"><h1>The Obliging Witness</h1><button id="vox" aria-pressed="true">Voices: on</button><button id="snd" aria-pressed="true">Sound: on</button></header>
+<nav id="nav" aria-label="Places"></nav>
+<div id="view"></div>
+</main>
+<div id="toast" role="status" hidden></div>
+
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button id="dx">Close</button></div><div id="db"></div></dialog>
+
+<script src="js/state.js"></script>
+<script src="js/case.js"></script>
+<script src="js/figures.js"></script>
+<script src="js/portraits.js"></script>
+<script src="js/art.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/music.js"></script>
+<script src="js/hints.js"></script>
+<script src="js/views.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/film.js"></script>
+<script src="js/replay.js"></script>
+<script src="js/puzzles.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

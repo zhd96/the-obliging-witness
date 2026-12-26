@@ -1,0 +1,25 @@
+# System and editors
+.DS_Store
+.vscode/
+.idea/
+
+# Python tests
+__pycache__/
+.venv/
+venv/
+
+# Secrets: never commit
+.env
+.env.*
+*.key
+
+# Local settings and scratch files
+.claude/settings.local.json
+node_modules/
+/screenshots/
+
+# Raw voice recordings and models. Only finished mp3 files belong here
+/voice-raw/
+*.wav
+*.pth
+*.pt
