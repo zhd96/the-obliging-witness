@@ -19,7 +19,7 @@ button:disabled{opacity:.45;cursor:default}
 #cover .txt{position:relative;padding:28px max(5vw,18px) clamp(28px,6vh,64px);max-width:640px}
 #cover h1{font-size:clamp(52px,11vw,92px);line-height:1;margin-bottom:14px}
 #cover p{font-size:17px;max-width:30em;margin-bottom:20px}
-#cover .row{display:flex;flex-wrap:wrap;gap:12px}
+#cover .row{display:flex;flex-wrap:wrap;gap:12px}#cover .by{font-size:13px;margin:16px 0 0;opacity:.75}
 #cab{animation:cab 7s cubic-bezier(.2,.5,.4,1) both}@keyframes cab{from{transform:translateX(-900px)}to{transform:none}}
 .whl{transform-origin:232px 614px;animation:whl 7s cubic-bezier(.2,.5,.4,1) both}@keyframes whl{from{transform:rotate(-1400deg)}to{transform:none}}
 .lg{transform-box:fill-box;transform-origin:50% 0;animation:lg .36s ease-in-out 18 alternate}.lg.b{animation-delay:-.36s}@keyframes lg{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
@@ -138,3 +138,18 @@ input[type=number]{width:90px}
 #blk.cut{transition:none}
 .wr{clip-path:inset(-20% 100% -20% 0);transition:clip-path 1.1s linear}.wr.on{clip-path:inset(-20% -5% -20% 0)}.wr.slow{animation:wr 2.6s linear both}@keyframes wr{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% -5% -20% 0)}}
 .x-up .brL,.x-up .brR{transform:translateY(-6px)}
+
+/* conversations, the theory board, the ending button */
+.dia{margin:0 0 14px}.dia p{margin:0 0 14px;min-height:5.6em;font-size:20px;line-height:1.55;max-width:56ch}.dia b{display:block;font-family:var(--disp);font-weight:400;font-size:20px;line-height:1.4;color:var(--candle)}
+.dia.truth{padding:12px 16px;background:none}.st.key{background:var(--wall);cursor:default}.re{margin:-2px 0 14px;padding:6px 14px;color:var(--soft)}
+.talking .st,.talking .pick,.talking .re,.talking #dm,.talking #cu>p,.talking #cu>.row,.talking>p{display:none}
+.act{margin:18px 0 -14px;color:var(--soft)}.done{border-left:3px solid var(--candle);padding-left:14px;font-size:19px}
+.ths,.sts{display:grid;gap:8px;margin:0 0 16px}.ths button,.sts button{text-align:left;line-height:1.5;padding:10px 16px}
+.ths [aria-pressed=true]{border-color:var(--candle);background:var(--wall)}.sts [aria-pressed=true]{text-decoration:line-through;color:var(--soft);background:none;border-color:var(--red)}
+#board h3{font-size:22px;margin:0 0 8px}#board{max-width:760px}
+.ask{display:flex;flex-wrap:wrap;gap:10px;flex:none;justify-content:flex-end}@media(max-width:640px){#say{flex-wrap:wrap}#say p{flex:1 0 100%}}
+.svs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:0 0 14px}.svs button{padding:8px}.svs svg{display:block;width:100%}.svs [aria-pressed=true]{border-color:var(--candle);box-shadow:inset 0 0 0 2px var(--candle)}
+.x7{position:relative}.x7::after{content:"";position:absolute;left:8%;right:4%;top:54%;height:1.5px;background:currentColor;transform:rotate(-16deg)}
+#cap s{color:var(--soft)}#stamp{transform-box:fill-box;transform-origin:center;animation:stamp .35s cubic-bezier(.3,0,.6,1) both}@keyframes stamp{from{transform:scale(2.4) rotate(-12deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:1}}
+#cin.vid{width:min(100vw,calc((100vh - 130px)*2.388));width:min(100vw,calc((100svh - 130px)*2.388))}#cin video{display:block;width:100%;height:auto;aspect-ratio:1440/604;background:#000}
+.shut .ey{transform:scaleY(.1)}

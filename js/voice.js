@@ -1,4 +1,5 @@
-/* Spoken lines. Uses the British voices already on the player's device, so there are no sound files.
+/* Spoken lines. Recorded ones are played from voice/ (REC, in lines.js, lists them). A line without a recording, or one that will not play,
+   is read by a British voice on the player's own device.
    n: voices to try in order (Mac and iPhone names first, then Windows and Edge), p pitch, r speed. Watson tells the story. */
 let speaking=null,voices=true,vrun=0,pend=null,keep=null;
 const synth=window.speechSynthesis;
@@ -8,8 +9,9 @@ hol:{n:['Oliver','Arthur','Reed','Thomas','Google UK English Male','George','Dan
 hob:{n:['Grandpa','Alfie','George','Daniel'],p:.82,r:.86},
 jul:{n:['Eddy','Elliot','Ryan','Google UK English Male','Daniel'],p:1.28,r:1.12},
 cla:{n:['Serena','Kate','Martha','Shelley','Sonia','Google UK English Female','Hazel','Flo'],p:1.12,r:.98},
-qui:{n:['Grandpa','Noah','Thomas','Google UK English Male','Daniel'],p:1.4,r:1.02},
-lei:{n:['Rocko','Ethan','Oliver','George','Google UK English Male','Daniel'],p:.72,r:.9},
+qui:{n:['Rocko','Ethan','Oliver','George','Google UK English Male','Daniel'],p:.76,r:.88},
+lei:{n:['Grandpa','Noah','Thomas','Google UK English Male','Daniel'],p:.9,r:1.04},
+con:{n:['Ryan','Daniel','Google UK English Male'],p:.95,r:1.04},
 les:{n:['Rocko','Ryan','Google UK English Male','Daniel'],p:1.15,r:1.12},
 har:{n:['Daniel','Arthur','George','Google UK English Male'],p:.7,r:.88}};
 const LADY=/serena|kate|martha|shelley|sonia|female|hazel|flo|sandy|grandma|stephanie|libby|susan|maisie|fiona|moira|karen|tessa/i;
@@ -25,13 +27,20 @@ const one=(k,t)=>new Promise(done=>{const v=voices&&sound?voiceOf(k):null;if(!v)
  u.onstart=()=>{clearTimeout(t1);if(pend===stop)setSp(k)};u.onend=()=>end(true);u.onerror=()=>end(false);
  t1=setTimeout(()=>end(false),2500);t2=setTimeout(()=>{synth.cancel();end(false)},3500+t.length*105/VO[k].r);
  try{synth.resume();synth.speak(u)}catch{end(false)}});
-/* say a list of [who, words, what to do as it starts]. Long lines go sentence by sentence. Stops when anything else is said */
-const utter=async parts=>{hush();const run=vrun;for(const [k,t,cb] of parts){if(run!==vrun)return;cb?.();for(const s of t.match(/[^.?!]+(?:[.?!]+[”’]?|$)(?:\s|$)|.+$/g)||[t]){if(run!==vrun)return;if(s.trim())await one(k,s.trim())}}};
+/* the name of a line's recording: a hash of who says it and its letters and digits. docs/VOICES.md tells how they were made */
+const lineId=(k,t)=>{const s=k+'|'+t.toLowerCase().replace(/[^a-z0-9£]+/g,'');let h=0x811c9dc5;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193)>>>0;return h.toString(16).padStart(8,'0')};
+const recorded=(k,t)=>REC[k]?.includes(lineId(k,t));
+/* lines asked for that have no recording; the tests look at it */
+const unread=new Set;
+/* one audio element for everything: phones let it play once it has been touched */
+const tape=new Audio;tape.preload='auto';
+addEventListener('pointerdown',()=>{if(!pend){tape.muted=true;tape.src='voice/hush.mp3';tape.play().catch(()=>{})}},{once:true,capture:true});
+/* true: heard to the end, false: stopped, null: it would not play */
+const clip=(k,t)=>new Promise(done=>{let t1;const end=r=>{clearTimeout(t1);tape.onended=tape.onerror=tape.onplaying=null;if(pend!==stop)return;pend=null;setSp(null);done(r)},stop=()=>{clearTimeout(t1);tape.onended=tape.onerror=tape.onplaying=null;tape.pause();done(false)};pend=stop;
+ tape.muted=false;tape.src=`voice/${k}/${lineId(k,t)}.mp3`;tape.onplaying=()=>{clearTimeout(t1);if(pend===stop)setSp(k)};tape.onended=()=>end(true);tape.onerror=()=>end(null);t1=setTimeout(()=>{tape.pause();end(null)},6000);
+ tape.play().catch(()=>end(null))});
+/* say a list of [who, words, what to do as it starts]. Without a recording, long lines go sentence by sentence. Stops when anything else is said. True if every word was heard */
+const utter=async parts=>{hush();const run=vrun;let ok=true;for(const [k,t,cb] of parts){if(run!==vrun)return;cb?.();if(!recorded(k,t))unread.add(k+': '+t);if(voices&&sound&&recorded(k,t)){const r=await clip(k,t);if(run!==vrun)return;if(r!==null){ok=r&&ok;continue}}for(const s of t.match(/[^.?!]+(?:[.?!]+[”’]?|$)(?:\s|$)|.+$/g)||[t]){if(run!==vrun)return;if(s.trim())ok=await one(k,s.trim())&&ok}}return ok&&run===vrun};
 const bubSay=(a,t)=>{if(isRoom()&&!speaking&&!pend&&!said.has(t)){said.add(t);utter([[a.k,t]])}};
 const said=new Set;
 synth?.getVoices();addEventListener('pagehide',()=>synth?.cancel());document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
-/* who says what when a lie is broken, where the text mixes speakers */
-const SAID={
-lei1:[['hol','The boy left at eleven forty. You were here at eleven fifty, on foot. Your house is forty minutes away.'],['wat','Leighton turns white.'],['lei','I met him on the road.']],
-lei2:[['lei','These estimates are never exact! An hour either way means nothing.'],['wat','A moment ago it was exactly as the clock says.']],
-lei3:[['lei','Carbolic? Every house has disinfectant!'],['wat','Not this one. They use soap. Only one man here has that smell on his hands.']]};

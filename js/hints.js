@@ -1,16 +1,25 @@
-/* Watson's hints, in the order the case is usually solved. */
-/* ---------- Watson's hints ---------- */
-const hint=()=>{
- if(!has('hob'))return 'Hobbs found the body. Hear him first.';
- if(!S.seen.desk)return 'We have not been through the desk drawer. Harlow strikes me as a man who left notes.';
- if(!has('candle'))return 'A candle keeps time of its own. We need how much is left, when it was lit and how fast it burns. The butler knows one, and the box in the desk knows another.';
- if(!has('quill'))return 'Quill is a clockmaker. Nobody understands that stopped clock better.';
- if(!has('clock'))return 'Turn the minute hand of the mantel clock forwards to ten, and count the strokes carefully.';
- if(!has('letter'))return S.seen.fire&&Object.keys(S.frag).length===FR.length?'Look at the letters the fire left at each end of a missing word, then ask what Harlow would do with a ledger, and what he would want from a friend.':'Most of the letter in the fireplace is burnt, but the words were torn across. Begin with the greeting and the signature, then match the halves of broken words.';
- if(!has('ledger'))return S.seen.wall?'Each wall clock has a year. Oldest first, they would strike seven, four, one and two.':'The note says the number hangs on the wall. Look at the years and the hands of those four clocks.';
- for(const [k,t] of [['book','There is a visitors’ book in the hall. See who came and went.'],['pc','The constable watched the corner all night. His notebook is on the bench in the hall.'],['mud','The carpet by the garden window does not look clean.'],['coat','Julian’s coat is still in the hall, with something in the pocket.']])if(!S.seen[k==='mud'?'win':k])return t;
- if(!S.broken.jul1)return 'Julian says he was in bed after ten. That IOU says otherwise.';
- if(!S.broken.cla1)return 'The note in the ledger is signed C.W. Who in this house has those initials?';
- if(!S.broken.lei1)return 'The boy set out at 11:40, and Hampstead is forty minutes away. When does the book say Leighton arrived?';
- return 'Open the casebook and look down the half past ten column. Who is still in red? Then make your accusation.'};
-const sayBar=t=>`<div id="say"><p><b>Watson: </b><span id="wt">${say||t}</span></p><button id="hint">Ask for a hint</button></div>`;
+/* Watson's hints, in the order the case is usually solved. Each has three steps: where to look, what to look at, what it means. */
+const HINTS=[
+['told',()=>has('told'),['Lestrade is in the hall. He will have a theory.','Go and hear what he has told his prisoner.','Talk to Lestrade in the hall. Remember exactly what he told Quill.']],
+['lay',()=>has('lay'),['The clock on the mantel in the study is what they all rely on.','Look at how the clock is lying, and at what is under it.','Look at the mantel clock. The glass is broken just in front of the hands.']],
+['quill',()=>has('quill'),['We need somebody who understands clocks.','There is a clockmaker in the drawing room, in handcuffs.','Ask Quill how one could tell whether the hands have been moved.']],
+['clock',()=>has('clock'),['Quill has told us how to test her.','Stand the clock up, and bring her hands on to ten.','Go to the mantel clock, turn the minute hand to ten o’clock, and count the strokes. There ought to be ten.']],
+['th1',()=>S.act>1,['The hands say one thing and the strike another. Weigh them in the casebook.','In the casebook, choose a theory, then strike out whatever cannot be true along with it.','If she struck ten and the hands were then put back, two people are wrong about twenty past nine: the clock, and the doctor.']],
+['hob',()=>has('hob'),['Hobbs found the body. We should hear him.','Ask Hobbs about last night.','Hobbs knows when the candle was lit, and when he sent for the doctor.']],
+['desk',()=>S.seen.desk,['Harlow strikes me as a man who left notes.','We have not been through the desk.','The desk has a note about the safe, and says how fast his candles burn.']],
+['candle',()=>has('candle'),['A candle keeps time of its own.','We need how much is left, when it was lit and how fast it burns.','Eight inches at seven o’clock, an inch an hour, four and a half inches left. Three and a half hours: half past ten.']],
+['letter',()=>has('letter'),['Something was burnt in that fireplace.','The words were torn across. Begin with the greeting and the signature, then match the halves of broken words.','The three missing words are “missing”, “confess” and “hand”.']],
+['ledger',()=>has('ledger'),['The note in the desk says the number hangs on the wall.','Look at the years and the hands of those four clocks. Oldest first.','Oldest first, they would strike seven, four, one and two.']],
+['hall',()=>S.seen.book&&S.seen.pc&&has('mud')&&S.seen.coat,['There are things in the hall we have not read, and something on the carpet by the garden window.','The visitors’ book, the constable’s notebook, Julian’s coat and the garden window.','Leighton signed in again at 11:50. The constable saw no cab. There is mud and carbolic at the garden window.']],
+['cla2',()=>S.broken.cla2,['The note in the ledger is signed C.W.','Who in this house has those initials?','Show Miss Winter the ledger when she says she has never seen it.']],
+['lei1',()=>S.broken.lei1,['The doctor came very quickly last night.','The boy set out at 11:40, and Hampstead is forty minutes away. When does the book say Leighton arrived?','Show Leighton the visitors’ book when he says he knew nothing until the boy knocked.']],
+['name2',()=>S.act>2,['I think you have enough to name a man.','Open Accuse. Who had no witness at half past ten, and signed those payments?','Half past ten by the candle. Dr Leighton. The ledger for his motive, and the visitors’ book for his lie.']],
+['silence',()=>has('silence'),['You said the house was too still, Holmes. Who was sitting quietly at ten o’clock?','Miss Winter says she heard the first drops of rain. The constable wrote down when the rain began.','Put the constable’s notebook to what Miss Winter says about the rain. At ten the clock should have struck.']],
+['wax',()=>has('wax'),['Look at the mantel clock again.','Look at the wax, and at what it is lying on.','The wax is on top of the broken glass, so the glass was broken first.']],
+['th3',()=>S.solved.count,['Your theory of this morning will not stand any more. Open the casebook.','Nobody heard ten, and yet her count had passed ten. What if both are true?','She was honest. Her ten was let off by hand, and hushed. All that falls is what you said yourself this morning.']],
+['notes',()=>has('notes'),['Somebody knew how to move the count without the hands.','Harlow kept notes about his clocks. We never read what was under the ledger.','Open the safe and look under the ledger.']],
+['slip',()=>has('slip'),['Think of what Quill told us, and of what he had been told.','“Stand her up first.” How did he know that she was lying down?','Put what Lestrade told him to Quill’s last piece of advice.']],
+['graver',()=>has('graver'),['Take your glass to the four wall clocks once more.','Look at the figures on the brass plates, not at the dates.','Every seven on 1712, 1745 and 1790 has a nick in its bar. So has the 1887 inside the mantel clock.']],
+['name3',()=>S.end,['You have it all now. Open Accuse.','When was the clock stopped, who knew how to make her count in silence, and who said too much?','Between nine and ten. Quill. The silence at ten, Harlow’s notes, “stand her up first”, and the chipped sevens.']]];
+const hint=()=>{const h=HINTS.find(([,d])=>!d());if(!h)return'You have it all, Holmes.';const n=S.hl[h[0]]||0;S.hl[h[0]]=Math.min(2,n+1);return h[2][n]};
+const sayBar=t=>`<div id="say"><p><b>Watson: </b><span id="wt">${say||t}</span></p><div class="ask"><button id="hint">Ask for a hint</button><button id="give">Show me the ending</button></div></div>`;

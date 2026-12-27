@@ -2,10 +2,12 @@
 
     pip install playwright && playwright install chromium
     python tests/playthrough.py            # solve the case (about a minute)
-    python tests/playthrough.py --film     # watch the opening film to the end, with voices
-    python tests/playthrough.py --replay   # watch the closing replay to the end
+    python tests/playthrough.py --video    # watch the opening film to the end, four times as fast (needs Chrome)
+    python tests/playthrough.py --film     # the drawn film that plays when the video cannot, with voices
+    python tests/playthrough.py --replay   # watch the true ending to the end, three times as fast
+    python tests/playthrough.py --false    # the same for the false ending after the second act
 
-The three do not depend on each other, so they can run at the same time.
+The five do not depend on each other, so they can run at the same time.
 """
 import pathlib, sys
 from playwright.sync_api import sync_playwright
@@ -14,12 +16,42 @@ URL = (pathlib.Path(__file__).parent.parent / "index.html").resolve().as_uri()
 HOLMES = "document.querySelector('[data-a=hol]').getAttribute('transform')"
 
 
+# three times normal speed, for the two long scenes: timers and animation frames together
+FAST = """const st=setTimeout;window.setTimeout=(f,t,...a)=>st(f,(t||0)/3,...a);const rf=requestAnimationFrame;window.requestAnimationFrame=f=>rf(t=>f(t*3))"""
+
+
 def solve(pg):
     def see(i):
         pg.locator(f"[data-hs={i}] .lab").dispatch_event("click")
         pg.wait_for_selector("#dlg[open]", timeout=9000)
 
     close = lambda: pg.click("#dx")
+    text = lambda s: pg.inner_text(s)
+    has = lambda e: pg.evaluate("e=>S.ev.includes(e)", e)
+
+    def room(name, wait):
+        pg.click(f"[data-tab={name}]"); pg.wait_for_selector(wait, timeout=9000)
+
+    def meet(who):
+        pg.locator(f"[data-a={who}]").dispatch_event("click"); pg.wait_for_selector("#dlg[open]", timeout=9000)
+
+    def talked():
+        """Skip the conversation, if there is one."""
+        if pg.query_selector("#db.talking"): pg.click(".dia:not([hidden]) .sk")
+
+    def ask(who, *put):
+        meet(who); talked()
+        for line, ev in put: pg.click(f'[data-st="{line}"]'); pg.click(f"[data-ev={ev}]"); talked()
+        close()
+
+    def theory(name, *strike):
+        pg.click(f"[data-th={name}]")
+        for s in strike: pg.click(f"[data-stk={s}]")
+        pg.click("#weigh")
+
+    def accuse(**answers):
+        for k, v in answers.items(): pg.select_option("#c-" + k, v)
+        pg.click("#judge")
 
     # four-way walking
     pg.wait_for_timeout(2500)
@@ -28,49 +60,74 @@ def solve(pg):
         pg.keyboard.down(key); pg.wait_for_timeout(350); pg.keyboard.up(key)
         assert pg.evaluate(HOLMES) != before, f"{key} did not move Holmes"
 
-    # study
-    see("desk"); close(); see("wall"); close(); see("win"); close()
-    see("candle"); pg.select_option("#ch", "10"); pg.select_option("#cmn", "30"); pg.click("#cgo"); close()
-    see("clock")
+    # act one: the clock cannot be tested until Quill has said how
+    pg.click("[data-tab=claim]"); assert "Not yet" in text("#view")
+    room("hall", "[data-hs=coat]"); meet("les"); assert "telegram" in text("#db") and "Not a word more" not in text("#db"), "the talk is listed in full"
+    pg.click(".nx"); pg.click(".nx"); assert "Not a word more" in text("#db"); talked(); close()
+    room("study", "[data-hs=clock]"); see("clock"); talked(); assert not pg.query_selector("#cup"), "the clock can be tested too soon"; close()
+    room("ask", "#names"); ask("cla"); ask("qui", (3, "told"))
+    assert not has("slip") and pg.evaluate("S.miss") == 0, "the slip came out too soon"
+    room("study", "[data-hs=clock]"); see("clock"); pg.click("#cup"); pg.click("#cbk")
     pg.evaluate("()=>{const e=document.querySelector('#mh');e.value=60;e.dispatchEvent(new Event('input',{bubbles:true}))}")
-    pg.wait_for_selector("#cn", timeout=20000); pg.fill("#cn", "11"); pg.click("#cng"); pg.click('[data-q="1"]'); close()
+    pg.wait_for_selector("#cn", timeout=20000); pg.fill("#cn", "11"); pg.click("#cng"); pg.click("#tobook")
+    theory("fall", "B"); assert "counted eleven" in text("#bm")
+    theory("back", "A"); assert "left it standing" in text("#bm")
+    pg.click("[data-stk=D]"); pg.click("#weigh"); talked()
+    assert pg.evaluate("S.act") == 2
+    print("act one done")
+
+    # act two
+    room("study", "[data-hs=desk]"); see("desk"); close(); see("wall"); close(); see("win"); close()
+    see("candle"); pg.select_option("#ch", "10"); pg.select_option("#cmn", "30"); pg.click("#cgo"); close()
     see("fire")
     centre = lambda sel: pg.evaluate("s=>{const q=document.querySelector(s).getBoundingClientRect();return [q.x+q.width/2,q.y+q.height/2]}", sel)
     def drag(piece, slot):
         a, b = centre(f'[data-fr="{piece}"]'), centre(f'[data-sl="{slot}"]')
         pg.mouse.move(*a); pg.mouse.down(); pg.mouse.move(*b, steps=8); pg.mouse.up()
     drag(0, 0); assert pg.evaluate("S.frag[0]"), "dragging a scrap home did not place it"
-    drag(1, 5); assert "do not meet" in pg.inner_text("#dm")
+    drag(1, 5); assert "do not meet" in text("#dm")
     for i in range(1, 10):
         pg.locator(f'[data-fr="{i}"]').dispatch_event("click"); pg.locator(f'[data-sl="{i}"]').dispatch_event("click")
     for i, word in enumerate(("mounting", "confess", "hand")): pg.select_option(f'[data-g="{i}"]', word)
-    pg.click("#rd"); assert "1 of the three" in pg.inner_text("#dm")
-    pg.select_option('[data-g="0"]', "missing"); pg.click("#rd"); assert "letter" in pg.evaluate("S.ev")
+    pg.click("#rd"); assert "1 of the three" in text("#dm")
+    pg.select_option('[data-g="0"]', "missing"); pg.click("#rd"); assert has("letter")
     close(); see("safe")
     for i, digit in enumerate((7, 4, 1, 2)):
         for _ in range(digit): pg.click(f'[data-d="{i}"][data-n="1"]')
     pg.click("#turn"); close()
-
-    # hall
-    pg.locator("[data-exit=hall]").dispatch_event("click"); pg.wait_for_selector("[data-hs=coat]", timeout=9000)
+    room("hall", "[data-hs=coat]")
     for i in ("coat", "him", "book", "pc"): see(i); close()
+    room("ask", "#names"); see("her"); close()
+    ask("hob", (4, "coat")); ask("jul", (1, "iou")); ask("cla", (2, "ledger"), (1, "pc")); assert not has("silence")
+    ask("lei", (0, "pc"), (1, "book"), (3, "mud"))
+    pg.click("[data-tab=claim]"); accuse(t="c", e="candle", k="jul", m="ledger", l="book"); assert "1 of your five" in text("#cm")
+    accuse(k="lei"); pg.wait_for_selector("#pass"); pg.click("#pass"); pg.wait_for_selector("#names", timeout=9000)
+    assert pg.evaluate("S.act") == 3 and not pg.query_selector("[data-a=lei]"), "Leighton is still in the drawing room"
+    print("act two done")
 
-    # drawing room
-    pg.locator("[data-exit=ask]").dispatch_event("click"); pg.wait_for_selector("#names", timeout=9000)
-    see("her"); close()
-    for who, lies in (("hob", []), ("qui", []), ("jul", [(1, "iou")]), ("cla", [(1, "ledger")]),
-                      ("lei", [(0, "pc"), (1, "book"), (2, "clock"), (3, "mud")])):
-        pg.locator(f"[data-a={who}]").dispatch_event("click"); pg.wait_for_selector("#dlg[open]", timeout=9000)
-        for line, ev in lies: pg.click(f'[data-st="{line}"]'); pg.click(f"[data-ev={ev}]")
-        close()
+    # act three
+    pg.click("[data-tab=claim]"); assert "Not again" in text("#view")
+    room("ask", "#names"); ask("cla", (1, "pc")); assert has("silence")
+    ask("qui", (3, "told"), (2, "pym")); assert has("slip")
+    room("study", "[data-hs=clock]"); see("clock"); pg.click('[data-wax="1"]'); assert has("wax"); close()
+    see("safe"); pg.click("#under"); assert has("notes"); close()
+    see("wall")
+    for i in (1, 2, 3): pg.click(f'[data-sv="{i}"]')
+    pg.click("#svg"); assert "Not all" in text("#dm")
+    pg.click('[data-sv="4"]'); pg.click("#svg"); assert has("graver"); close()
+    room("hall", "[data-hs=crates]"); see("crates"); close(); see("pc"); assert "the church" in text("#db"); talked(); close()
+    pg.click("[data-tab=notes]"); theory("back", "A", "D", "C", "X"); assert "gone deaf" in text("#bm")
+    theory("mute", "H"); talked()
+    pg.click("[data-tab=claim]"); accuse(t3="b", e3="silence", k3="qui", n3="notes", h3="slip", m3="letter"); assert "1 of your six" in text("#cm")
+    accuse(m3="graver"); pg.wait_for_selector("#end"); assert not pg.query_selector("#back")
+    assert "10 of 10 answers" not in text("#end") and "9 of 10 answers" in text("#end"), text("#end")
 
-    # accusation: one wrong answer, then the right one
-    pg.click("[data-tab=claim]")
-    for k, v in dict(t="c", e1="clock", e2="candle", w="y", k="lei", m="letter", l="book").items():
-        pg.select_option("#c-" + k, v)
-    pg.click("#judge"); assert "1 of your seven" in pg.inner_text("#cm")
-    pg.select_option("#c-m", "ledger"); pg.click("#judge"); pg.wait_for_selector("#end")
-    assert "6 of 6 lies" in pg.inner_text("#end")
+
+def give_up(pg):
+    """The button that shows the ending unsolved, and the way back."""
+    pg.click("[data-tab=study]"); pg.click("#give"); assert pg.evaluate("S.end") is False, "one press gave the ending away"
+    pg.click("#give"); pg.wait_for_selector("#end"); pg.click("#back"); pg.wait_for_selector("[data-hs=clock]")
+    assert pg.evaluate("[S.end,S.act].join()") == "false,1"
 
 
 def launch(p):
@@ -86,16 +143,27 @@ with sync_playwright() as p:
     pg.route("**/fonts.g*/**", lambda r: r.abort())  # test offline
     # speak in silence, and keep a list of what was said
     pg.add_init_script("window.heard=[];const sp=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{u.volume=0;u.addEventListener('end',()=>heard.push([u.voice.name,u.pitch,u.text]));sp(u)}")
-    pg.goto(URL, wait_until="domcontentloaded")
+    if {"--replay", "--false"} & set(sys.argv): pg.add_init_script(FAST)
+    if "--film" in sys.argv: pg.add_init_script("HTMLMediaElement.prototype.play=()=>Promise.reject(new DOMException('no','NotSupportedError'))")
+    pg.goto(URL, wait_until="domcontentloaded"); assert not errors, errors
     if "--film" in sys.argv:
         pg.click("#start"); pg.wait_for_selector(".cabw.h1.w1", timeout=120000); print("both are in the cab")
         pg.wait_for_selector("#nav button", state="visible", timeout=150000)
         heard = pg.evaluate("heard"); print(f"film ok, {len(heard)} sentences spoken by", sorted({(v, n) for v, n, _ in heard}))
+    elif "--video" in sys.argv:
+        pg.click("#start"); pg.wait_for_function("document.querySelector('#cin video')?.currentTime>1", timeout=20000)
+        assert pg.evaluate("document.querySelector('#cin video').duration") > 100
+        pg.evaluate("document.querySelector('#cin video').playbackRate=4")
+        pg.wait_for_selector("[data-a=les]", timeout=60000); print("video ok")
     elif "--replay" in sys.argv:
-        pg.evaluate("voices=false;S.end=true;go('claim')")
-        pg.wait_for_function("document.querySelector('#cap')?.textContent.startsWith('He had thought')", timeout=240000); print("replay ok")
+        pg.evaluate("voices=false;S.act=3;S.end=true;go('claim')")
+        pg.wait_for_function("document.querySelector('#cap')?.textContent==='The end'", timeout=200000); print("replay ok")
+    elif "--false" in sys.argv:
+        pg.evaluate("voices=false;S.act=2;S.mid=true;go('claim')")
+        pg.wait_for_function("S.act===3&&S.scr==='ask'", timeout=120000); print("false ending ok")
     else:
         pg.evaluate("voices=false"); pg.click("#start"); pg.wait_for_timeout(500); pg.keyboard.press("Escape")
+        give_up(pg); pg.click("[data-tab=hall]"); print("ending on request ok")
         solve(pg); print("case solved")
         pg.set_viewport_size({"width": 375, "height": 760}); pg.reload()
         pg.click("#start"); pg.keyboard.press("Escape")
@@ -103,5 +171,6 @@ with sync_playwright() as p:
             pg.click(f"[data-tab={tab}]"); assert pg.evaluate("document.documentElement.scrollWidth") <= 375, tab
         pg.click("[data-tab=study]"); pg.evaluate("show('fire')"); assert pg.evaluate("document.querySelector('#dlg').scrollWidth<=document.querySelector('#dlg').clientWidth"), "letter too wide"
         print("phone width ok")
+    missing = pg.evaluate("[...unread]"); assert not missing, ("no recording for", missing)
     assert not errors, errors
     browser.close()

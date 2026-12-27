@@ -57,7 +57,7 @@ poker:'<g transform="translate(0 50) rotate(-62)"><path d="M-2-12h4V88h-4z" fill
 paper:'<path d="M-10 48l20-3 4 26-21 4z" fill="#eef0df"/><path d="M-6 54l15-2M-5 60l15-2M-4 66l12-2" stroke="#6d7d72"/>',
 pen:'<path d="M-4 64l12-24" stroke="#eef0df" stroke-width="3"/><path d="M-4 64l3-6" stroke="#1d2b25" stroke-width="2"/>',
 match:'<path d="M0 50l5 17" stroke="#d6b98a" stroke-width="2.200"/><circle cx="6" cy="72" r="15" fill="#f4d06f" opacity=".28"/><path class="flame" d="M6 62q8 10 0 17-8-8 0-17z" fill="#fbe9a6"/>'};
-const HOLD={hol:['mag','pipe'],wat:['pencil'],hob:['cloth'],jul:['glass','watch'],cla:['hank','paper'],les:['watch'],lei:['watch','poker','paper','match','cloth','pen']};
+const HOLD={hol:['mag','pipe'],wat:['pencil'],hob:['cloth'],jul:['glass','watch'],cla:['hank','paper'],qui:['cloth','poker'],les:['watch'],lei:['watch','poker','paper','match','cloth','pen']};
 
 /* a drawn shape with light and shade laid over it */
 const S2=(d,c,g='fsh')=>`<path d="${d}" fill="${c}"/><path d="${d}" fill="url(#${g})"/>`;
@@ -113,4 +113,4 @@ show:t=>({f:[60,-190+2*sn(t*2)],b:[18,-168],hd:5,bw:-2,ln:4,p:'paper'}),
 wipe:t=>({f:[40+9*sn(t*7),-172],b:[44,-164],hd:12,p:'cloth',bw:1}),
 burn:()=>({f:[62,-172],b:[26,-150],cr:46,ln:16,hd:8,p:'paper'}),
 light:()=>({f:[62,-222],b:[20,-176],ln:6,hd:2,p:'match',bw:1})};
-const LOOKS={desk:'peer',wall:'think',win:'kneel',candle:'peer',clock:'touch',fire:'kneel',safe:'kneel',coat:'touch',book:'peer',pc:'peer',him:'think',her:'think'};
+const LOOKS={crates:'think',desk:'peer',wall:'think',win:'kneel',candle:'peer',clock:'touch',fire:'kneel',safe:'kneel',coat:'touch',book:'peer',pc:'peer',him:'think',her:'think'};

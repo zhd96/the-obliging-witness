@@ -27,7 +27,7 @@ const seat=(k,on)=>$('.cabw')?.classList.toggle(k==='hol'?'h1':'w1',on);
 const director=({host,cap:C,ok,veil})=>{let told=Promise.resolve();
  const T=t=>new Promise((r,x)=>setTimeout(()=>ok()?r():x('stop'),t)),cap=t=>{if(ok())C.textContent=t},
  /* caption, read by the narrator */
- nar=(t,k='wat')=>{cap(t);told=utter([[k,t]])},hear=async(ms=0)=>{await Promise.all([told,T(ms)]);if(!ok())throw'stop'},
+ nar=(t,k='wat')=>{cap(k==='wat'?t:`“${t}”`);told=utter([[k,t]])},hear=async(ms=0)=>{await Promise.all([told,T(ms)]);if(!ok())throw'stop'},
  dark=async(cut)=>{const v=$(veil);v.classList.toggle('cut',!!cut);v.classList.add('on');await T(cut?60:750)},light=()=>{const v=$(veil);v.classList.remove('cut','on')},
  go2=(a,x,y)=>new Promise((r,q)=>walk(a,x,y,()=>ok()?r():q('stop'))),
  speak=async(a,t,ms,who)=>{await hear();cap('');const b=$('#bub');b.textContent=t;b.hidden=false;a.say=lastT+ms;bark={a,t:99};placeBub(a);await Promise.all([T(ms),utter([[who||a.k,t]])]);if(!ok())throw'stop';b.hidden=true;a.say=0},

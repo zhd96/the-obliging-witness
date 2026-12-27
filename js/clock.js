@@ -1,0 +1,59 @@
+/* The study clock close up: how she lay, what is on her glass, the count wheel in her back, and the chipped sevens. */
+/* A year engraved by Quill. Every 7 has a rising bar, nicked by his graver; pen: written, so not nicked */
+const seven=(x,y,s,c,pen)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><path d="M.04-.69H.5V-.64L.27 0H.15L.38-.6H.1L.08-.52H.03z"/><path d="${pen?'M.06-.25L.5-.42V-.38L.06-.21z':'M.06-.25L.37-.37V-.33L.06-.21zM.405-.383L.5-.42V-.38L.405-.343z'}"/></g>`;
+const yr=(t,x,y,s,c='#2a1a08',pen)=>{let w=0;const W=ch=>ch==='.'||ch===','?.27:ch===' '?.26:.54,o=[...t].map(ch=>{const p=x+w*s;w+=W(ch);return ch==='7'?seven(p,y,s,c,pen):ch===' '?'':`<text x="${p}" y="${y}" font-size="${s}" font-family="Georgia,serif" fill="${c}" style="font-variant-numeric:lining-nums">${ch}</text>`}).join('');return o};
+const yrW=t=>[...t].reduce((w,ch)=>w+(ch==='.'||ch===','?.27:ch===' '?.26:.54),0);
+const wax=(l)=>l.map(([x,y,r,a=0])=>`<g transform="translate(${x} ${y}) rotate(${a})"><ellipse cx="2" cy="4" rx="${r*1.25}" ry="${r}" fill="#000" opacity=".3"/><ellipse rx="${r*1.25}" ry="${r}" fill="#f0e3b4"/><ellipse cx="${-r*.3}" cy="${-r*.35}" rx="${r*.5}" ry="${r*.28}" fill="#fffbe6"/></g>`).join('');
+/* the clock in 1200 x 700 units. lie: on her side. o: h, m, glass, wax */
+/* on her side, resting on the edge of her base and the curve of her case */
+const LYING='rotate(-6.500 885 599) translate(0 -30) rotate(-90 600 325)';
+const HOLE='M640 238L700 262L716 322L680 372L604 366L560 318L578 262z';
+const clockArt=({lie,h=9,m=20,glass=1,drops=1,id=''})=>{const f=(x,y)=>[x,y],
+ body=`<path d="M330 600V320Q330 50 600 50t270 270v280z" fill="#6b2f1e"/><path d="M600 50q270 0 270 270v280h-60V320q0-220-210-270z" fill="#4a1e14"/><path d="M296 580h608v34H296z" fill="#d9a94e"/><g ${id?`id="${id}"`:''}>${face(600,320,196,h,m,1)}</g>
+ ${glass?`<path fill-rule="evenodd" d="M404 320a196 196 0 1 0 392 0a196 196 0 1 0-392 0z${HOLE}" fill="#cfe4e4" fill-opacity=".2"/><path d="${HOLE}" fill="none" stroke="#eef8f6" stroke-width="4" opacity=".85"/><path d="M640 238L668 130M700 262L782 236M716 322L796 346M680 372L716 478M604 366L566 512M560 318L406 340M578 262L470 172M520 326L470 440M692 180L668 130M620 440L566 512" fill="none" stroke="#5a7a80" stroke-width="4"/>`:''}
+ ${drops?wax([[668,150,9,20],[648,196,7],[748,248,8,-30],[704,206,6],[612,300,8,10],[756,330,7],[700,430,8,40],[738,398,5],[520,212,5],[800,190,9,30],[828,330,8],[772,480,6]]):''}`;
+ return lie?`<g transform="${LYING}">${body}</g>`:body};
+const pad=`<path d="M322 599h560v10H322z" fill="#fbfbf2"/><path d="M318 607h566v9H318z" fill="#e3e5d6"/><path d="M324 614h558v9H324z" fill="#fbfbf2"/><path d="M320 621h564v9H320z" fill="#d3d7c6"/><path d="M700 604l96 0 0 78z" fill="#fbfbf2"/><path d="M700 604l96 78" stroke="#b9bea9" stroke-width="3"/><ellipse cx="766" cy="630" rx="12" ry="11" fill="#c6cbb6"/><ellipse cx="768" cy="632" rx="9" ry="8" fill="#dfe2d2"/>`;
+const shelf=y=>`<path d="M0 ${y}h1200v${700-y}H0z" fill="#eef0df"/><path d="M0 ${y+26}h1200v${700-y-26}H0z" fill="#9aa692"/>`;
+const layArt=()=>`<rect width="1200" height="700" fill="#1f5a49"/>${shelf(628)}${clockArt({lie:1})}${pad}${wax([[250,646,9],[420,640,7],[900,642,8],[980,648,6]])}`;
+/* the film's shot of her */
+const fallen=()=>`<svg viewBox="0 0 1200 700" aria-hidden="true"><defs><radialGradient id="cg" gradientUnits="userSpaceOnUse" cx="560" cy="320" r="640"><stop offset="0" stop-color="#04120e" stop-opacity="0"/><stop offset=".5" stop-color="#04120e" stop-opacity=".2"/><stop offset="1" stop-color="#04120e" stop-opacity=".95"/></radialGradient></defs><g class="near-in">${layArt()}</g><rect class="ember" style="animation-duration:.9s" width="1200" height="700" fill="url(#cg)"/></svg>`;
+
+/* the count wheel seen from behind. Notches after one, three, six… seventy-eight strokes: at each the lever drops in and she stops.
+   n: strokes already counted. cloth: the folded corner is in place */
+const cum=n=>n*(n+1)/2;
+const wheel=()=>{const N=78,pt=(k,r)=>{const a=k/N*Math.PI*2-Math.PI/2;return[(r*Math.cos(a)).toFixed(1),(r*Math.sin(a)).toFixed(1)]};let d='';for(let i=0;i<12;i++){const a=cum(i),b=cum(i+1);d+=`${i?'L':'M'}${pt(a-.42,112)}L${pt(a+.42,112)}L${pt(a+.42,150)}A150 150 0 ${b-a>39?1:0} 1 ${pt(b-.42,150)}`}
+ return `<path d="${d}z" fill="#c99b45" stroke="#6b4a1c" stroke-width="4" stroke-linejoin="round"/><circle r="92" fill="none" stroke="#6b4a1c" stroke-width="3"/><path d="M-90 0H90M0-90V90" stroke="#a57b35" stroke-width="16"/><circle r="22" fill="#8a6426"/><circle r="8" fill="#2a1a08"/>${[...Array(12)].map((_,i)=>{const [x,y]=pt((cum(i)+cum(i+1))/2,126);return `<text x="${x}" y="${+y+8}" font-size="${i<2?17:22}" text-anchor="middle" font-family="Georgia,serif" fill="#2a1a08">${i+1}</text>`}).join('')}`};
+const turned=k=>`rotate(${(-k/78*360).toFixed(2)})`;
+const works=({n=9,cloth=0}={})=>`<rect width="1200" height="700" fill="#3a1a12"/><path d="M90 40h1020v620H90z" fill="#5a2a1c"/><path d="M130 80h940v540H130z" fill="#b98d3e"/><path d="M130 80h940v540H130z" fill="none" stroke="#6b4a1c" stroke-width="6"/><g fill="#6b4a1c"><circle cx="160" cy="110" r="9"/><circle cx="1040" cy="110" r="9"/><circle cx="160" cy="590" r="9"/><circle cx="1040" cy="590" r="9"/></g>
+<text x="190" y="560" font-size="40" font-family="Georgia,serif" font-style="italic" fill="#2a1a08">S. Quill,</text>${yr('1887',352,560,44)}
+<g transform="translate(400 330)"><g id="cwh" style="transition:transform .3s ease-out" transform="${turned(cum(n))}">${wheel()}</g></g>
+<g id="lev" style="transform-origin:560px 150px;transition:transform .25s"><path d="M392 172l12 0 0 26-12 0zM398 160h170v14H398z" fill="#e8dcc0" stroke="#4a3a1c" stroke-width="2"/><circle cx="562" cy="166" r="12" fill="#8a6426"/></g>
+<path d="M880 470a120 120 0 0 1 0-240q34 120 0 240z" transform="rotate(180 880 350)" fill="#e9c777" stroke="#6b4a1c" stroke-width="4"/><path id="ring" d="M985 250q50 100 0 200M1015 230q66 120 0 240" fill="none" stroke="#f4d06f" stroke-width="8" opacity="0"/>
+<g id="ham" style="transform-origin:700px 560px;transition:transform .12s ease-in"><path d="M694 330h12v236h-12z" fill="#4c524d"/><path d="M684 318h50q18 26 0 52h-50z" fill="#3b3f3a"/></g><circle cx="700" cy="560" r="15" fill="#8a6426"/>
+<g id="clo" style="transition:transform 1.100s ease-in-out,opacity .6s;${cloth?'':'transform:translate(30px,260px);opacity:0'}"><path d="M758 270l66 74-66 76z" fill="#fbfbf2" stroke="#c4c9b4" stroke-width="3"/><path d="M770 290v110" stroke="#d3d7c6" stroke-width="3"/><path d="M764 418q-10 90 16 190l40-6q-26-90-14-186z" fill="#f1f2e4"/></g>`;
+/* one count of so many strokes, starting from k already counted */
+const runCount=async(k,n,{T,hush:quiet,ms=430})=>{const w=$('#cwh'),h=$('#ham'),l=$('#lev');if(!w)return;l.style.transform='rotate(7deg)';tap();await T(ms);
+ for(let i=1;i<=n;i++){w.setAttribute('transform',turned(k+i));h.style.transform=`rotate(${quiet?6:10}deg)`;await T(120);if(quiet)tap();else{bell();$('#ring').setAttribute('opacity',.9)}await T(ms*.45);h.style.transform='';$('#ring').setAttribute('opacity',0);await T(ms*.55)}
+ l.style.transform='';tap()};
+
+/* ---------- the clock as a close-up ---------- */
+let cm=20,striking=0,step=0;
+const clockUI=()=>{step=S.solved.clock?4:S.solved.up?1:0;return `<svg class="fig" id="cf" style="max-height:min(400px,48vh)" viewBox="0 0 1200 700" role="img" aria-label="The mantel clock"></svg><div id="cu"></div>`};
+const drawClock=()=>{const f=$('#cf');if(!f)return;const h=9+Math.floor(cm/60),m=cm%60;
+ f.setAttribute('viewBox',step===1?'90 40 1020 620':step===2||step===3?'250 20 700 640':'150 0 900 700');
+ f.innerHTML=step===0?layArt():step===1?works():`<rect width="1200" height="700" fill="#1f5a49"/>${shelf(612)}${clockArt({h,m})}<g id="bell"><circle cx="600" cy="320" r="236" fill="none" stroke="#f4d06f" stroke-width="16"/></g>`};
+const clockStep=()=>{const u=$('#cu');if(!u)return;
+ if(step===0)u.innerHTML=has('quill')?`<p>She lies on her left side, on a folded polishing cloth. Quill said to stand her up first.</p><div class="row"><button class="go" id="cup">Stand her up and open the back</button></div>`:box('s2')+`<p>The hands stand at twenty past nine. The glass is broken just in front of them. The clock lies on her left side, on a polishing cloth folded in four, with one corner turned in. There is a small round dent in the corner. Drops of candle wax are scattered about the face.</p>`;
+ if(step===1)u.innerHTML=`<p>The works are sound. This is the count wheel that Quill described: a notch for every hour, further and further apart, and a lever that drops into them. Beside it a repairer has cut his name.</p><div class="row"><button class="go" id="cbk">Close the back and try the hands</button></div>`;
+ if(step===2)u.innerHTML=`<label for="mh">She stopped at twenty past nine. Turn the minute hand slowly on to ten o’clock:</label><input type="range" id="mh" min="20" max="60" value="${cm}">`;
+ if(step===3)u.innerHTML=`<p>How many times did she strike?</p><div class="row"><input type="number" id="cn" min="1" max="12" aria-label="Number of strokes"><button class="go" id="cng">That many</button><button id="cre">Hear it again</button></div><p class="msg" id="dm" role="status"></p>`;
+ if(step===4)u.innerHTML=S.act<3?`<p class="msg">The hands say ten. She struck eleven.</p>${S.act===1?'<p>What that means is for you to settle.</p><div class="row"><button class="go" id="tobook">Weigh it in the casebook</button></div>':''}`
+  :`<p>The same clock, the same broken glass, the same drops of wax. This morning you saw which way the wax had flown. Now look at what it is lying on.</p>${S.solved.wax?`<p class="msg">${EV.wax[1]}</p>`:`<div class="row"><button data-wax="0">The glass broke over the wax</button><button data-wax="1">The wax fell on the broken glass</button></div><p class="msg" id="dm" role="status"></p>`}<p>Lestrade has kept the cloth that lay under her: folded in four, with one corner turned in to a small triangle, and a round dent in the triangle, about the size of a hammer head.</p>`};
+const strike=async()=>{if(striking)return;const run=striking=Date.now();$('#cu').innerHTML='<p>A wheel clicks, and she begins to strike. Count carefully.</p>';await new Promise(r=>setTimeout(r,900));
+ for(let i=0;i<11;i++){if(!$('#dlg').open||striking!==run)break;bell();$('#bell')?.classList.add('on');await new Promise(r=>setTimeout(r,380));$('#bell')?.classList.remove('on');await new Promise(r=>setTimeout(r,470))}
+ if(striking===run){striking=0;if($('#dlg').open&&$('#cu')){step=3;clockStep()}}};
+
+/* ---------- which figures were cut by one graver ---------- */
+const SEV=[['1688','the oldest wall clock',false],['1712','a wall clock',true],['1745','a wall clock',true],['1790','a wall clock',true],['1887','inside the mantel clock',true],['7.05','Leighton, visitors’ book',false,'plain'],['7.20','Quill, visitors’ book',false,'pen']];
+const sevUI=()=>S.solved.graver?`<p class="msg">${EV.graver[1]}</p><p>The visitors’ book is in ink, so it has no nick. But only one guest crosses his sevens.</p>`:`<p>You take out your glass, and look at the figures instead of the dates. Choose every one that was cut by the same tool in the same hand.</p><div class="svs">${SEV.map(([t,n,,p],i)=>`<button data-sv="${i}" aria-pressed="${!!S.frag['s'+i]}" aria-label="${t}, ${n}"><svg viewBox="0 0 230 110" aria-hidden="true"><rect width="230" height="110" fill="${p?'#e6ecd9':'#d9a94e'}"/>${p==='plain'?`<text x="28" y="84" font-size="92" font-family="Georgia,serif" fill="#1b2a4a" style="font-variant-numeric:lining-nums">7.05</text>`:yr(t,(230-yrW(t)*92)/2,86,92,p?'#1b2a4a':'#2a1a08',p)}</svg>${n}</button>`).join('')}</div><div class="row"><button class="go" id="svg">These are the ones</button></div><p class="msg" id="dm" role="status"></p>`;

@@ -25,7 +25,7 @@ An animated Sherlock Holmes puzzle game in English. Plain HTML, CSS and JavaScri
 | 人物外形、手势、道具 | `js/figures.js` |
 | 大头像、两幅油画 | `js/portraits.js` |
 | 走路和表演的动作控制 | `js/actors.js` |
-| 朗读声线 | `js/voice.js` |
+| 朗读声线 | `js/voice.js`，录音在 `voice/`，清单 `js/lines.js` |
 | 配乐 | `js/music.js` |
 | 马车、分镜工具 | `js/stage.js` |
 | 开场动画 | `js/film.js` |
@@ -53,4 +53,4 @@ python tests/playthrough.py
 | 代码 | MIT，见 `LICENSE` |
 | 故事、剧本、台词、人物、美术和音乐，包括写在代码文件里的部分 | CC BY-NC-SA 4.0，见 `LICENSE-CONTENT` |
 
-The code is under the MIT licence. The story, script, dialogue, characters, art and music, including those written inside the code files, are under CC BY-NC-SA 4.0: share and adapt them with credit, not for commercial use, and under the same licence. Voice recordings, if any are added later, are not covered by either.
+The code is under the MIT licence. The story, script, dialogue, characters, art and music, including those written inside the code files, are under CC BY-NC-SA 4.0: share and adapt them with credit, not for commercial use, and under the same licence. The recordings in `voice/`, also heard in the opening film, are covered by neither. Hobbs, Quill, Leighton, Harlow and Clara were made with [ElevenLabs](https://elevenlabs.io) on its free plan: not for commercial use, and ElevenLabs must be credited. Watson, Holmes, Lestrade, Julian and the constable were made with [Kokoro](https://github.com/hexgrad/kokoro).

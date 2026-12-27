@@ -2,19 +2,21 @@
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mk=(k,x,y,o={})=>({k,x,y,dir:1,fl:1,amp:0,ph:0,rc:0,v:300,...o});
 const hol=mk('hol',-60,650),wat=mk('wat',-170,664);
-const NPC={lei:mk('lei',150,600,{r:[130,300],v:80}),qui:mk('qui',450,596,{r:[440,466],v:50}),hob:mk('hob',600,606,{r:[590,730],v:95}),jul:mk('jul',850,600,{r:[840,930],v:120}),cla:mk('cla',1080,598,{r:[1045,1110],v:55,dir:-1,fl:-1})};
-const STAND={desk:[480,1],wall:[690,-1],him:[330,-1],her:[205,1],win:[900,1],coat:[275,-1],book:[450,-1],pc:[690,1],candle:[545,-1],clock:[318,-1],fire:[330,-1],safe:[768,1]};
-const IN={study:['desk','wall','win','candle','clock','fire','safe'],hall:['coat','him','book','pc'],ask:['her']};
+const NPC={lei:mk('lei',150,600,{r:[130,300],v:80}),qui:mk('qui',450,596,{r:[440,466],v:50}),hob:mk('hob',600,606,{r:[590,730],v:95}),jul:mk('jul',850,600,{r:[840,930],v:120}),cla:mk('cla',1080,598,{r:[1045,1110],v:55,dir:-1,fl:-1}),les:mk('les',980,604,{r:[940,1030],v:80,dir:-1,fl:-1})};
+/* who is in this room now. Lestrade keeps to the hall; Leighton is taken away after the second act */
+const here=()=>Object.keys(NPC).filter(k=>S.scr===(k==='les'?'hall':'ask')&&!(k==='lei'&&S.act>2));
+const STAND={desk:[480,1],wall:[690,-1],him:[330,-1],her:[205,1],win:[900,1],coat:[275,-1],book:[450,-1],pc:[690,1],candle:[545,-1],clock:[318,-1],fire:[330,-1],safe:[768,1],crates:[585,1]};
+const IN={study:['desk','wall','win','candle','clock','fire','safe'],hall:['coat','him','book','pc','crates'],ask:['her']};
 const EDGE={study:{l:'hall'},hall:{l:'ask',r:'study'},ask:{r:'hall'}};
-const BARK={hob:['More coffee, anyone?','The master never missed his hot milk.'],jul:['How long is this going to take?','I could do with a drink.'],cla:['He was always kind to me.','Please, find out who did this.'],qui:['Thirty years I looked after his clocks.','I went for a walk. Is that a crime?'],lei:['A sad business. But a clear one, surely.','I have patients to see in the morning.'],
+const BARK={hob:['More coffee, anyone?','The master never missed his hot milk.'],jul:['How long is this going to take?','I could do with a drink.'],cla:['He was always kind to me.','Please, find out who did this.'],qui:['She is older than any of us, that clock.','He was always good to me, sir.'],les:['I had him by six this morning, Mr Holmes.','Clocks do not lie.'],lei:['A sad business. But a clear one, surely.','I have patients to see in the morning.'],
  study:['Five clocks in here, and not one is ticking.','It is very cold by that window.','I shall take notes, Holmes.'],hall:['Somebody keeps this floor very clean.','That coat has seen a few card tables.']};
 let cur=[],near=null,bark={t:3},keys={},lastT=0,cutRun=0;
 const isRoom=()=>['study','hall','ask'].includes(S.scr);
 const mount=()=>{const g=$('#actors');focus=null;if(!g){cur=[];return}
- cur=isRoom()?[...(S.scr==='ask'?Object.values(NPC):[]),wat,hol]:cast;
+ cur=isRoom()?[...here().map(k=>NPC[k]),wat,hol]:cast;
  g.innerHTML=cur.map(a=>{const n=NPC[a.k]===a;return `<g data-a="${a.k}" class="${n?'npc':'pal'}"${n?` data-who="${a.k}" role="button" tabindex="0" aria-label="Talk to ${W[a.k].n}"`:' aria-hidden="true"'}>${figure(a.k,a.prop)}</g>`}).join('');
  for(const a of cur){a.el=g.querySelector(`[data-a=${a.k}]`);a.j={};a.el.querySelectorAll('[data-j]').forEach(e=>a.j[e.dataset.j]=e)}
- if($('#names')){$('#names').innerHTML=Object.keys(NPC).map(k=>`<g class="npc" data-who="${k}" data-n="${k}" aria-hidden="true"><g class="lab">${lab(0,0,W[k].f)}</g></g>`).join('');for(const k in NPC)NPC[k].nm=$(`[data-n=${k}]`)}
+ if($('#names')){$('#names').innerHTML=here().map(k=>`<g class="npc" data-who="${k}" data-n="${k}" aria-hidden="true"><g class="lab">${lab(0,0,W[k].f)}</g></g>`).join('');for(const k of here())NPC[k].nm=$(`[data-n=${k}]`)}
  near=null;bark={t:2.5};cur.forEach(pose);sortA()};
 let cast=[],focus=null;
 const rot=(e,a)=>e&&e.setAttribute('transform',`rotate(${a.toFixed(1)})`);
@@ -69,15 +71,15 @@ const tick=now=>{const dt=DT=Math.min(.05,(now-lastT)/1000||0);lastT=now;
    if(kx||ky){hol.act=null;hol.tx=null;hol.cb=null;hol.reach=0;hol.key=true;const n=Math.hypot(kx,ky);hol.x+=kx/n*hol.v*dt;hol.y=Math.min(690,hol.y+ky/n*hol.v*dt*.62);{const m=back(hol.x);if(hol.y<m)hol.y=hol.y<m-30&&kx?(hol.x-=kx/n*hol.v*dt,hol.y):m};if(kx)hol.dir=kx;
     const E=EDGE[S.scr];if(hol.x<16){if(E.l&&kx<0){go(E.l);return requestAnimationFrame(tick)}hol.x=16}if(hol.x>1184){if(E.r&&kx>0){go(E.r);return requestAnimationFrame(tick)}hol.x=1184}}
    const wx=hol.x-hol.dir*118,wy=Math.min(694,hol.y+12);if(Math.abs(hol.x-wat.x)>185||(hol.tx==null&&Math.abs(hol.x-wat.x)<62)){wat.tx=Math.max(50,Math.min(1150,wx));if(Math.abs(wat.tx-hol.x)<60)wat.tx=hol.x+hol.dir*118;wat.ty=wy}
-   if(S.scr==='ask'&&!RM)for(const k in NPC){const n=NPC[k];if(n.hold||n.tx!=null||n.act||talking(n))continue;n.w=(n.w??Math.random()*3)-dt;if(n.w<0){n.w=1.5+Math.random()*4;n.tx=n.r[0]+Math.random()*(n.r[1]-n.r[0]);n.ty=n.y}}}
+   if(!RM)for(const k of here()){const n=NPC[k];if(n.hold||n.tx!=null||n.act||talking(n))continue;n.w=(n.w??Math.random()*3)-dt;if(n.w<0){n.w=1.5+Math.random()*4;n.tx=n.r[0]+Math.random()*(n.r[1]-n.r[0]);n.ty=n.y}}}
   const hx=hol.x;let rm=S.scr;for(const a of [...cur]){move(a,dt);if(S.scr!==rm)return requestAnimationFrame(tick)}for(const a of cur){if(isRoom()){a.look=a===hol||a===wat?null:hol.x;if(a!==hol||!dl)fidget(a,dt)}pose(a)}
   if(!isRoom()){const c=$('#cin')?.firstChild?$('#cin'):$('.stage'),fx=focus?.x??focus??600;if(c.scrollWidth>c.clientWidth+2){const t=fx/1200*c.scrollWidth-c.clientWidth/2;c.scrollLeft+=(t-c.scrollLeft)*Math.min(1,dt*4)}
    if(cur[0]?.glow){const n=$('#night');n?.setAttribute('cx',cur[0].x+50);n?.setAttribute('cy',430)}
    if(!$('#bub')?.hidden)placeBub(bark.a)}
   if(isRoom()){sortA();
    const st=$('.stage');if(st.scrollWidth>st.clientWidth&&Math.abs(hol.x-hx)>.1){const t=hol.x/1200*st.scrollWidth-st.clientWidth/2;st.scrollLeft+=(t-st.scrollLeft)*Math.min(1,dt*5)}
-   let b=null,bd=80;const nr=(sel,d)=>{if(d<bd){bd=d;b=sel}};for(const id of IN[S.scr])nr(`[data-hs=${id}]`,Math.abs(STAND[id][0]-hol.x)+(hol.y>665?40:0));if(S.scr==='ask')for(const k in NPC)nr(`[data-n=${k}]`,Math.abs(NPC[k].x-hol.x)-40);if(b!==near){near=b;$$('.near').forEach(e=>e.classList.remove('near'));if(b)$(b)?.classList.add('near');const u=$('#use');if(u)u.disabled=!b}
-   if(!dl){bark.t-=dt;const B=$('#bub');if(bark.t<0){if(!B.hidden){B.hidden=true;bark={t:2+Math.random()*3}}else if(S.scr==='ask'){const k=Object.keys(NPC)[Math.random()*5|0];bubble(NPC[k],BARK[k][Math.random()*2|0])}else{bubble(wat,BARK[S.scr][Math.random()*BARK[S.scr].length|0]);bark.once=1}}
+   let b=null,bd=80;const nr=(sel,d)=>{if(d<bd){bd=d;b=sel}};for(const id of IN[S.scr])if(id!=='crates'||S.act>2)nr(`[data-hs=${id}]`,Math.abs(STAND[id][0]-hol.x)+(hol.y>665?40:0));for(const k of here())nr(`[data-n=${k}]`,Math.abs(NPC[k].x-hol.x)-40);if(b!==near){near=b;$$('.near').forEach(e=>e.classList.remove('near'));if(b)$(b)?.classList.add('near');const u=$('#use');if(u)u.disabled=!b}
+   if(!dl){bark.t-=dt;const B=$('#bub');if(bark.t<0){if(!B.hidden){B.hidden=true;bark={t:2+Math.random()*3}}else if(here().length&&(S.scr==='ask'||Math.random()<.5)){const k=here()[Math.random()*here().length|0];bubble(NPC[k],BARK[k][Math.random()*2|0])}else{bubble(wat,BARK[S.scr][Math.random()*BARK[S.scr].length|0]);bark.once=1}}
     if(!B.hidden&&bark.a){B.style.left=Math.max(10,Math.min(90,bark.a.x/12))+'%';B.style.top=(bark.a.y-(bark.a.nm?345:300))/7+'%'}}}
  }
  requestAnimationFrame(tick)};
