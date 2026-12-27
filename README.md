@@ -1,5 +1,7 @@
 # The Obliging Witness
 
+[![Holmes and Watson in a hansom cab beside a cracked clock. The clock has named the killer. Sherlock Holmes doubts the clock.](docs/poster.jpg)](https://zhd96.github.io/the-obliging-witness/)
+
 An animated Sherlock Holmes puzzle game, fully voiced, in English.
 
 London, November 1895. A collector of antique clocks lies dead in his study, and the clock on his mantel has stopped at twenty past nine. You are Sherlock Holmes: search the house, question everyone in it, and name the killer.

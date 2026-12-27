@@ -1,6 +1,6 @@
 # The Obliging Witness
 
-Animated Sherlock Holmes puzzle game. Plain HTML, CSS and JavaScript: no framework, no build step, no image files. The exceptions are `video/opening.mp4`, the opening film made in Blender, and `voice/`, the recorded lines. The owner writes in Chinese and English; reply in the language they use. All text inside the game is English (British spelling).
+Animated Sherlock Holmes puzzle game. Plain HTML, CSS and JavaScript: no framework, no build step, no image files. The exceptions are `video/opening.mp4`, the opening film made in Blender, `voice/`, the recorded lines, and `docs/poster.jpg`, which only the README uses. The owner writes in Chinese and English; reply in the language they use. All text inside the game is English (British spelling).
 
 Read `docs/HISTORY.md` for what the owner asked for, what was decided and what is still untested. When a session changes the direction of the game, add a few lines there.
 
