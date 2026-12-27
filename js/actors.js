@@ -11,6 +11,9 @@ const EDGE={study:{l:'hall'},hall:{l:'ask',r:'study'},ask:{r:'hall'}};
 const BARK={hob:['More coffee, anyone?','The master never missed his hot milk.'],jul:['How long is this going to take?','I could do with a drink.'],cla:['He was always kind to me.','Please, find out who did this.'],qui:['She is older than any of us, that clock.','He was always good to me, sir.'],les:['I had him by six this morning, Mr Holmes.','Clocks do not lie.'],lei:['A sad business. But a clear one, surely.','I have patients to see in the morning.'],
  study:['Five clocks in here, and not one is ticking.','It is very cold by that window.','I shall take notes, Holmes.'],hall:['Somebody keeps this floor very clean.','That coat has seen a few card tables.']};
 let cur=[],near=null,bark={t:3},keys={},lastT=0,cutRun=0;
+/* the clock everything moves by: lag is how far it is behind the browser's, held stops it, waits are the timers kept by it */
+let lag=0,held=false,waits=[];
+const ring=()=>{const due=waits.filter(w=>w.at<=lastT);if(due.length){waits=waits.filter(w=>w.at>lastT);due.sort((a,b)=>a.at-b.at).forEach(w=>w.f())}};
 const isRoom=()=>['study','hall','ask'].includes(S.scr);
 const mount=()=>{const g=$('#actors');focus=null;if(!g){cur=[];return}
  cur=isRoom()?[...here().map(k=>NPC[k]),wat,hol]:cast;
@@ -64,7 +67,7 @@ const leave=to=>{const r=EDGE[S.scr].r===to;walk(hol,r?1240:-40,Math.max(hol.y,6
 const enter=(to,from)=>{const right=to==='ask'||(to==='hall'&&from==='study'),e=right?1:-1,x=right?1250:-50;hol.x=x;hol.y=650;wat.x=x+e*110;wat.y=664;hol.dir=hol.fl=wat.dir=wat.fl=-e;hol.tx=wat.tx=null;hol.reach=0;for(const k in NPC)NPC[k].hold=false;walk(hol,right?1010:200,650)};
 const bubble=(a,t)=>{const b=$('#bub');if(!b)return;b.textContent=t;b.hidden=false;a.say=lastT+Math.min(3600,t.length*70);bark={t:4.2,a};bubSay(a,t)};
 const placeBub=a=>{const B=$('#bub');if(!B||!a)return;B.style.left=Math.max(14,Math.min(86,a.x/12))+'%';B.style.top=(a.by??(a.y-305*sc(a.y)))/7+'%'};
-const tick=now=>{const dt=DT=Math.min(.05,(now-lastT)/1000||0);lastT=now;
+const tick=raw=>{if(held||reel?.fast){lag=raw-lastT;return requestAnimationFrame(tick)}const now=raw-lag,dt=DT=Math.min(.05,(now-lastT)/1000||0);lastT=now;ring();
  if(cur.length&&$('#actors')){const dl=$('#dlg').open;
   if(isRoom()&&!dl){
    const kx=(keys.r?1:0)-(keys.l?1:0),ky=(keys.d?1:0)-(keys.u?1:0);

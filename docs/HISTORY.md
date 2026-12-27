@@ -92,6 +92,10 @@ The owner found the three too alike: all were Kokoro voices at nearly the same p
 - The owner asked that the opening not be rendered again, so its new voices were fitted to the mouths as drawn. In Holmes's shortest lines his mouth moves a little longer than his voice.
 - The README is now all in English and starts with how to play.
 
+## A playback bar (27 December 2026)
+
+The owner asked for a progress bar under the opening and the endings, so that players can pause or go forward. Both have play and pause, ten seconds back or on, and a line to drag. In the endings a jump lands at the start of the nearest line before the place, so that no sentence begins in the middle. The drawn film that replaces the video when it cannot play still has only Skip.
+
 ## Decisions made by Claude, open to change
 
 - Plain HTML, CSS and JavaScript with no build step, so the game opens by double-clicking `index.html`.

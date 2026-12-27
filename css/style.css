@@ -153,3 +153,13 @@ input[type=number]{width:90px}
 #cap s{color:var(--soft)}#stamp{transform-box:fill-box;transform-origin:center;animation:stamp .35s cubic-bezier(.3,0,.6,1) both}@keyframes stamp{from{transform:scale(2.4) rotate(-12deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:1}}
 #cin.vid{width:min(100vw,calc((100vh - 130px)*2.388));width:min(100vw,calc((100svh - 130px)*2.388))}#cin video{display:block;width:100%;height:auto;aspect-ratio:1440/604;background:#000}
 .shut .ey{transform:scaleY(.1)}
+/* the bar under the film and the endings */
+.reel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}.reel button{flex:none;padding:0;width:52px;height:44px;display:grid;place-items:center;font-size:16px}.reel svg{width:22px}.reel path{fill:var(--ink)}
+.reel .rl-t{flex:none;min-width:6.4em;text-align:right;font-size:16px;font-variant-numeric:tabular-nums;color:var(--soft)}
+.reel input{flex:1 1 200px;min-width:0;height:44px;margin:0 6px;appearance:none;-webkit-appearance:none;background:none;cursor:pointer;touch-action:none}
+.reel input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--candle) var(--at,0%),var(--line) var(--at,0%))}
+.reel input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:var(--candle)}
+.reel input::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}.reel input::-moz-range-progress{height:6px;border-radius:3px;background:var(--candle)}.reel input::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--candle)}
+#fbar{display:none}#cine.vid #fbar{display:block;flex:1 1 0;min-width:0}#cine.vid .reel{margin:0}#cine.vid #cc{position:absolute;left:0;right:0;bottom:100%;padding:0 max(5vw,18px) 12px;text-align:center;pointer-events:none}
+#cut,#cin.vid video{cursor:pointer}#cut.held *{animation-play-state:paused!important}
+@media(max-width:640px){.reel input{flex-basis:100%;order:-1;height:32px;margin:0}.reel button{width:46px}.reel .rl-t{flex:1;min-width:0}#cine.vid{gap:10px;align-items:flex-end}}

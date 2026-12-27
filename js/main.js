@@ -41,11 +41,11 @@ $('#view').addEventListener('change',e=>{const c=e.target.dataset.c;if(c){S.clai
 let arm=0;
 $('#view').addEventListener('click',e=>{if(hot(e))return;const b=e.target.closest('button');if(!b){const r=e.target.closest('.room');if(r&&isRoom()&&!hol.reach){const q=r.getBoundingClientRect();for(const k in NPC)NPC[k].hold=false;walk(hol,Math.max(24,Math.min(1176,(e.clientX-q.left)/q.width*1200)),Math.max(608,Math.min(690,(e.clientY-q.top)/q.height*700)))}return}
  if(b.id!=='give'&&giving){giving=0;const g=$('#give');if(g)g.textContent='Show me the ending'}
- if(b.id==='again')return replay();if(b.id==='againL')return bg(interlude(false));if(b.id==='pass')return actThree();if(b.id==='use')return use();if(b.dataset.k)return;if(b.dataset.go)return go(b.dataset.go);
+ if(b.id==='again')return showReel('replay',replay);if(b.id==='againL')return showReel('interlude',()=>interlude(false));if(b.id==='pass')return actThree();if(b.id==='use')return use();if(b.dataset.k)return;if(b.dataset.go)return go(b.dataset.go);
  if(b.id==='hint'){S.hints++;say=hint();$('#wt').textContent=say;save();utter([['wat',say]]);return}
  if(b.id==='give'){if(!giving){giving=1;b.textContent='Press again: this tells you everything';return}giving=0;S.gave=true;S.end=true;S.scr='claim';say='';hush();render();return scrollTo(0,0)}
- if(b.id==='back'){cutRun++;hush();music(0);rainSound(0);S.end=S.gave=false;return go(S.act===1?'study':'notes')}
- if(b.id==='reset'){if(!S.end&&!arm){arm=1;b.textContent='Press again to erase all progress';return}arm=0;cutRun++;hush();music(0);rainSound(0);S=fresh();save();render();return scrollTo(0,0)}
+ if(b.id==='back'){cutOff();hush();music(0);rainSound(0);S.end=S.gave=false;return go(S.act===1?'study':'notes')}
+ if(b.id==='reset'){if(!S.end&&!arm){arm=1;b.textContent='Press again to erase all progress';return}arm=0;cutOff();hush();music(0);rainSound(0);S=fresh();save();render();return scrollTo(0,0)}
  if(b.dataset.th){if(S.th.k!==b.dataset.th)S.th={k:b.dataset.th,x:{}};return reboard()}
  if(b.dataset.stk){const i=b.dataset.stk;S.th.x[i]=!S.th.x[i];return reboard()}
  if(b.id==='weigh'){const [ok,m]=tryTheory();if(!ok){S.miss++;reboard(m);utter([['wat',m]]);return}S.th={k:'',x:{}};
@@ -62,7 +62,7 @@ $('#snd').addEventListener('click',e=>{sound=!sound;e.target.textContent='Sound:
 $('#vox').addEventListener('click',e=>{voices=!voices;e.target.textContent='Voices: '+(voices?'on':'off');e.target.setAttribute('aria-pressed',voices);if(!voices)hush()});
 let old=null;
 $('#start').addEventListener('click',()=>{if(S.scr==='intro')return;ac??=window.AudioContext?new AudioContext():null;S=fresh();openFilm()})
-$('#skip').addEventListener('click',endFilm);
+$('#skip').addEventListener('click',endFilm);$('#fbar').innerHTML=reelBar();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S.scr==='intro')endFilm()});
 $('#resume').addEventListener('click',()=>{ac??=window.AudioContext?new AudioContext():null;S=old;S.who=null;if(S.scr==='cover')S.scr='hall';if(isRoom())enter(S.scr);render();tell()});
 

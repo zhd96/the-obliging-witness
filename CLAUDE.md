@@ -7,7 +7,7 @@ Read `docs/HISTORY.md` for what the owner asked for, what was decided and what i
 ## Commands
 
 - Run: open `index.html` in a browser.
-- Test: `python tests/playthrough.py` (needs `pip install playwright && playwright install chromium`). `--video` watches the Blender opening, `--film` the drawn one that replaces it when a video cannot play, `--false` the false ending and `--replay` the true one; run them after changing any of these. All five are independent, so run them at the same time. Run the plain test before every commit.
+- Test: `python tests/playthrough.py` (needs `pip install playwright && playwright install chromium`). `--video` watches the Blender opening, `--film` the drawn one that replaces it when a video cannot play, `--false` the false ending, `--replay` the true one, and `--bar` the playback bar; run them after changing any of these. All six are independent, so run them at the same time. Run the plain test before every commit.
 
 ## How the code fits together
 
@@ -23,6 +23,7 @@ Read `docs/HISTORY.md` for what the owner asked for, what was decided and what i
 - Evidence notes (`EV`) state facts only. Never let one say what it means.
 - clock.js holds the study clock close up: how she lay, the wax, the count wheel and the chipped sevens.
 - The drawn film and both endings are written as shots with `director()` (stage.js): `nar` narrates, `speak` is a line, `scene` changes the picture.
+- The playback bar (reel.js) is under the film and both endings. An ending is a script, not a recording: to jump, the script is run unseen at great speed up to the place. So an ending must wait only with `T()`, `hear()`, `speak()` and `go2()`, never `setTimeout`, and be started with `showReel()`. After changing an ending or its recordings run `python tools/marks.py`, or the bar shows the wrong time.
 - Voices (voice.js): each line has a recording, `voice/<who>/<lineId>.mp3`, named from its exact words, so changing a line's text loses its recording. Then the British voice on the player's device reads it (`VO` casts them), and the tests fail with "no recording for". Record the new line, then run `python tools/lines.py`. Casting and recording: `docs/VOICES.md`. Everything must still work with no voice at all.
 - The music (music.js) is original. Never copy or imitate the theme of a film or TV series.
 - To add a thing to examine: draw it with `hs()` in art.js, add it to `STAND` and `IN` in actors.js, and to `D` in puzzles.js.

@@ -6,8 +6,9 @@
     python tests/playthrough.py --film     # the drawn film that plays when the video cannot, with voices
     python tests/playthrough.py --replay   # watch the true ending to the end, three times as fast
     python tests/playthrough.py --false    # the same for the false ending after the second act
+    python tests/playthrough.py --bar      # pause, jump and drag in the film and both endings
 
-The five do not depend on each other, so they can run at the same time.
+The six do not depend on each other, so they can run at the same time.
 """
 import pathlib, sys
 from playwright.sync_api import sync_playwright
@@ -130,6 +131,33 @@ def give_up(pg):
     assert pg.evaluate("[S.end,S.act].join()") == "false,1"
 
 
+def bar(pg):
+    """The bar under the film and the endings."""
+    at = lambda: pg.evaluate("player.at()")
+    def drag(s): pg.evaluate("s=>{const r=document.querySelector('#view .reel input')||document.querySelector('#fbar input');r.value=s;for(const e of ['input','change'])r.dispatchEvent(new Event(e,{bubbles:true}))}", s)
+    def lands(s, early=16):
+        pg.wait_for_function("!reel?.fast", timeout=20000); t = at(); assert s - early <= t <= s + 3, (s, t)
+    def still():
+        pg.wait_for_timeout(300); a = at(); pg.wait_for_timeout(900); assert at() == a, "it did not pause"
+
+    pg.click("#start"); pg.wait_for_function("player?.at()>1", timeout=20000)
+    pg.keyboard.press("Space"); still(); pg.click("#cine .rl-f"); assert 10 < at() < 14; drag(60); lands(60, 1); pg.click("#cine .rl-b"); lands(50, 1)
+    pg.click("#cine .rl-p"); pg.wait_for_timeout(900); assert at() > 50.3, "it did not go on"
+    pg.click("#skip"); pg.wait_for_selector("[data-a=les]"); assert pg.evaluate("player") is None; print("film bar ok")
+
+    pg.evaluate("S.act=1;S.gave=S.end=true;go('claim')")  # the ending on request: Leighton's part, then Quill's
+    pg.wait_for_function("speaking==='lei'", timeout=20000); pg.click("#view .rl-p"); still(); assert pg.evaluate("tape.paused&&held")
+    pg.click("#view .rl-p"); pg.wait_for_timeout(700); assert not pg.evaluate("tape.paused"), "the voice did not go on"
+    drag(110); lands(110); drag(40); lands(40); drag(150); pg.wait_for_function("player.len()>300", timeout=30000); print("false ending bar ok")
+    for s in (380, 200, 100, 300, 20): drag(s); lands(s)
+    b = at(); pg.click("#view .rl-f"); pg.wait_for_function("!reel.fast"); assert at() > b + 3; pg.wait_for_function("speaking", timeout=15000)
+    pg.click("#view .rl-p"); drag(240); lands(240); assert not pg.evaluate("held")
+    pg.click("#view .rl-p"); pg.click("#back"); pg.wait_for_selector("[data-hs=clock]"); a = pg.evaluate("lastT"); pg.wait_for_timeout(400)
+    assert pg.evaluate("lastT") > a and pg.evaluate("sound&&!held&&!reel"), "leaving while paused froze the game"
+    pg.evaluate("S.act=3;S.end=true;go('claim')"); drag(391); pg.wait_for_function("document.querySelector('#cap').textContent==='The end'", timeout=30000)
+    pg.wait_for_function("reel.over"); pg.click("#view .rl-p"); pg.wait_for_function("!reel.over&&player.at()<5"); print("true ending bar ok")
+
+
 def launch(p):
     try: return p.chromium.launch()
     except Exception: return p.chromium.launch(channel="chrome")  # use the installed Chrome
@@ -150,6 +178,7 @@ with sync_playwright() as p:
         pg.click("#start"); pg.wait_for_selector(".cabw.h1.w1", timeout=120000); print("both are in the cab")
         pg.wait_for_selector("#nav button", state="visible", timeout=150000)
         heard = pg.evaluate("heard"); print(f"film ok, {len(heard)} sentences spoken by", sorted({(v, n) for v, n, _ in heard}))
+    elif "--bar" in sys.argv: bar(pg)
     elif "--video" in sys.argv:
         pg.click("#start"); pg.wait_for_function("document.querySelector('#cin video')?.currentTime>1", timeout=20000)
         assert pg.evaluate("document.querySelector('#cin video').duration") > 100

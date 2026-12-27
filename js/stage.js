@@ -25,13 +25,13 @@ const seat=(k,on)=>$('.cabw')?.classList.toggle(k==='hol'?'h1':'w1',on);
 
 /* host: where the picture goes; cap: caption element; ok: false once the viewer has left; veil: the element that goes dark */
 const director=({host,cap:C,ok,veil})=>{let told=Promise.resolve();
- const T=t=>new Promise((r,x)=>setTimeout(()=>ok()?r():x('stop'),t)),cap=t=>{if(ok())C.textContent=t},
+ const T=t=>new Promise((r,x)=>waits.push({at:lastT+t,f:()=>ok()?r():x('stop')})),cap=t=>{if(ok())C.textContent=t},
  /* caption, read by the narrator */
- nar=(t,k='wat')=>{cap(k==='wat'?t:`“${t}”`);told=utter([[k,t]])},hear=async(ms=0)=>{await Promise.all([told,T(ms)]);if(!ok())throw'stop'},
+ nar=(t,k='wat')=>{cap(k==='wat'?t:`“${t}”`);told=reelSay([[k,t]])},hear=async(ms=0)=>{await Promise.all([told,T(ms)]);if(!ok())throw'stop'},
  dark=async(cut)=>{const v=$(veil);v.classList.toggle('cut',!!cut);v.classList.add('on');await T(cut?60:750)},light=()=>{const v=$(veil);v.classList.remove('cut','on')},
  go2=(a,x,y)=>new Promise((r,q)=>walk(a,x,y,()=>ok()?r():q('stop'))),
- speak=async(a,t,ms,who)=>{await hear();cap('');const b=$('#bub');b.textContent=t;b.hidden=false;a.say=lastT+ms;bark={a,t:99};placeBub(a);await Promise.all([T(ms),utter([[who||a.k,t]])]);if(!ok())throw'stop';b.hidden=true;a.say=0},
- scene=(svg,c=[],o={})=>{$(host).innerHTML=`<div class="${host==='#cin'?'room':''}">${svg}<div id="bub" hidden></div></div>${host==='#cin'?'':'<div class="veil on"></div>'}`;cast=c;mount();for(const a of c)a.still=o.still};
+ speak=async(a,t,ms,who)=>{await hear();cap('');const b=$('#bub');b.textContent=t;b.hidden=false;a.say=lastT+ms;bark={a,t:99};placeBub(a);await Promise.all([T(ms),reelSay([[who||a.k,t]],ms)]);if(!ok())throw'stop';b.hidden=true;a.say=0},
+ scene=(svg,c=[],o={})=>{if(host==='#cut')reelShot();$(host).innerHTML=`<div class="${host==='#cin'?'room':''}">${svg}<div id="bub" hidden></div></div>${host==='#cin'?'':'<div class="veil on"></div>'}`;cast=c;mount();for(const a of c)a.still=o.still};
  return{T,cap,nar,hear,dark,light,go2,speak,scene}};
 const bg=p=>{p.catch(()=>{});return p};
 

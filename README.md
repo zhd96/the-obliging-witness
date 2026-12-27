@@ -22,6 +22,8 @@ There is nothing to install, and once downloaded it needs no internet connection
 | --- | --- |
 | Walk | Arrow keys, WASD, or the buttons under the picture |
 | Examine or talk | Walk up and press E, or click |
+| Film and endings: pause | Space, or click the picture |
+| Film and endings: ten seconds back or on | Left and right arrow keys, or drag the bar |
 | Skip the opening | Esc |
 
 Your progress is saved in the browser. If you get stuck, ask Watson for a hint, or press "Show me the ending".
@@ -44,6 +46,7 @@ It is plain HTML, CSS and JavaScript, with no framework and no build step.
 | Sound effects | `js/sound.js` |
 | Opening film | `video/opening.mp4`, made with `film/`; the drawn stand-in is `js/film.js` |
 | Both endings | `js/replay.js`, with the shot tools in `js/stage.js` |
+| Playback bar | `js/reel.js` |
 | Puzzles | `js/puzzles.js`, and the study clock in `js/clock.js` |
 | Watson's hints | `js/hints.js` |
 | Pages and closing text | `js/views.js` |
@@ -58,7 +61,7 @@ pip install playwright && playwright install chromium
 python tests/playthrough.py
 ```
 
-This plays the game from start to finish in about a minute. `--video` watches the opening film, `--film` the drawn one, `--false` the false ending and `--replay` the true one. All five can run at the same time.
+This plays the game from start to finish in about a minute. `--video` watches the opening film, `--film` the drawn one, `--false` the false ending, `--replay` the true one, and `--bar` tries the playback bar. All six can run at the same time.
 
 ## Licence
 
