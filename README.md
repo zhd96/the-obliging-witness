@@ -1,56 +1,69 @@
 # The Obliging Witness
 
-An animated Sherlock Holmes puzzle game in English. Plain HTML, CSS and JavaScript: open `index.html` to play.
+An animated Sherlock Holmes puzzle game, fully voiced, in English.
 
-> **剧透警告 / Spoilers:** `docs/` 文件夹、`CLAUDE.md`、`js/case.js` 和 `js/replay.js` 里有完整真相。想自己破案，请先玩再看。
+London, November 1895. A collector of antique clocks lies dead in his study, and the clock on his mantel has stopped at twenty past nine. You are Sherlock Holmes: search the house, question everyone in it, and name the killer.
 
-一个福尔摩斯主题的动画解谜游戏（英文）。1895 年的伦敦雨夜，一位古董钟收藏家死在书房，座钟停在九点二十分。你控制福尔摩斯走进现场，搜证、盘问、解谜、指认凶手。
+## Play
 
-## 运行
+**Online:** https://zhd96.github.io/the-obliging-witness/
 
-直接用浏览器打开 `index.html`。不需要安装，也不需要构建。
+**On your computer:**
 
-| 操作 | 按键 |
+1. Download the game: press the green **Code** button at the top of this page, then **Download ZIP**.
+2. Unzip it.
+3. Open `index.html` in your browser (double-click it).
+
+There is nothing to install, and once downloaded it needs no internet connection. Keep all the files together: the page needs the folders beside it. Turn your sound on.
+
+| To | Do this |
 | --- | --- |
-| 走动 | 方向键、WASD，或画面下方的按钮 |
-| 查看、对话 | 走近后按 E，或直接点击 |
-| 跳过开场 | Esc |
+| Walk | Arrow keys, WASD, or the buttons under the picture |
+| Examine or talk | Walk up and press E, or click |
+| Skip the opening | Esc |
 
-## 文件
+Your progress is saved in the browser. If you get stuck, ask Watson for a hint, or press "Show me the ending".
 
-| 想改什么 | 看哪里 |
+> **Spoilers:** the `docs/` and `film/` folders, `CLAUDE.md`, `js/case.js` and `js/replay.js` contain the full solution. Play first.
+
+## Files
+
+It is plain HTML, CSS and JavaScript, with no framework and no build step.
+
+| To change | Look in |
 | --- | --- |
-| 剧情、证据、证词 | `js/case.js` |
-| 房间的画 | `js/art.js` |
-| 人物外形、手势、道具 | `js/figures.js` |
-| 大头像、两幅油画 | `js/portraits.js` |
-| 走路和表演的动作控制 | `js/actors.js` |
-| 朗读声线 | `js/voice.js`，录音在 `voice/`，清单 `js/lines.js` |
-| 配乐 | `js/music.js` |
-| 马车、分镜工具 | `js/stage.js` |
-| 开场动画 | `js/film.js` |
-| 案发重演 | `js/replay.js` |
-| 四个谜题 | `js/puzzles.js` |
-| 华生的提示 | `js/hints.js` |
-| 声音 | `js/sound.js` |
-| 各个页面、结局文字 | `js/views.js` |
-| 按键和点击 | `js/main.js` |
-| 样式 | `css/style.css` |
+| Story, evidence, testimony | `js/case.js` |
+| The rooms | `js/art.js` |
+| Figures, gestures, things they hold | `js/figures.js` |
+| Portraits and the two oil paintings | `js/portraits.js` |
+| Walking and acting | `js/actors.js` |
+| Voices | `js/voice.js`; recordings in `voice/`, listed in `js/lines.js`; see `docs/VOICES.md` |
+| Music | `js/music.js` |
+| Sound effects | `js/sound.js` |
+| Opening film | `video/opening.mp4`, made with `film/`; the drawn stand-in is `js/film.js` |
+| Both endings | `js/replay.js`, with the shot tools in `js/stage.js` |
+| Puzzles | `js/puzzles.js`, and the study clock in `js/clock.js` |
+| Watson's hints | `js/hints.js` |
+| Pages and closing text | `js/views.js` |
+| Keys and clicks | `js/main.js` |
+| Saved game | `js/state.js` |
+| Styles | `css/style.css` |
 
-## 测试
+## Test
 
 ```
 pip install playwright && playwright install chromium
 python tests/playthrough.py
 ```
 
-脚本会从头玩到破案，约一分钟。`--film` 只看完开场动画，`--replay` 只看完结局重演，三者可以同时跑。
+This plays the game from start to finish in about a minute. `--video` watches the opening film, `--film` the drawn one, `--false` the false ending and `--replay` the true one. All five can run at the same time.
 
-## 许可 / Licence
+## Licence
 
-| 内容 | 许可 |
+| What | Licence |
 | --- | --- |
-| 代码 | MIT，见 `LICENSE` |
-| 故事、剧本、台词、人物、美术和音乐，包括写在代码文件里的部分 | CC BY-NC-SA 4.0，见 `LICENSE-CONTENT` |
+| Code | MIT, see `LICENSE` |
+| Story, script, dialogue, characters, art and music, including those written inside the code files | CC BY-NC-SA 4.0, see `LICENSE-CONTENT`: share and adapt with credit, not for commercial use, and under the same licence |
+| Voice recordings in `voice/`, also heard in the opening film | Covered by neither: not for commercial use, and ElevenLabs must be credited |
 
-The code is under the MIT licence. The story, script, dialogue, characters, art and music, including those written inside the code files, are under CC BY-NC-SA 4.0: share and adapt them with credit, not for commercial use, and under the same licence. The recordings in `voice/`, also heard in the opening film, are covered by neither. Hobbs, Quill, Leighton, Harlow and Clara were made with [ElevenLabs](https://elevenlabs.io) on its free plan: not for commercial use, and ElevenLabs must be credited. Watson, Holmes, Lestrade, Julian and the constable were made with [Kokoro](https://github.com/hexgrad/kokoro).
+Voices: Holmes, Hobbs, Quill, Leighton, Harlow and Clara were made with [ElevenLabs](https://elevenlabs.io). Watson, Lestrade, Julian and the constable were made with [Kokoro](https://github.com/hexgrad/kokoro).

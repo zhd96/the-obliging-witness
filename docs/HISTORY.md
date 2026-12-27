@@ -84,6 +84,14 @@ The owner asked for every line to be recorded and put into the game, and for the
 - Harlow's and Clara's ElevenLabs voices were chosen by Claude and not yet heard by the owner.
 - The film now has the voices too. The mouths follow the loudness of each recording, smoothed and opened about half as far. Only the frames with speech were rendered again.
 
+## New voices for Holmes, Watson and Lestrade (27 December 2026)
+
+The owner found the three too alike: all were Kokoro voices at nearly the same pitch. They chose the ElevenLabs voice AK for Holmes, 12 per cent faster, a thinner and higher Lestrade, and a lower Watson (both Kokoro).
+
+- Harlow keeps AK too, by the owner's choice. The two never speak in one scene, but Harlow's letter is read soon after Holmes speaks in the true ending: the place to listen to if players mix them up.
+- The owner asked that the opening not be rendered again, so its new voices were fitted to the mouths as drawn. In Holmes's shortest lines his mouth moves a little longer than his voice.
+- The README is now all in English and starts with how to play.
+
 ## Decisions made by Claude, open to change
 
 - Plain HTML, CSS and JavaScript with no build step, so the game opens by double-clicking `index.html`.
